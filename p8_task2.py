@@ -20,32 +20,55 @@
 
 def all_ids(events: list[tuple[int, int, str]]) -> set[int]:
     """Множество всех event_id."""
-    # TODO: реализовать
-    pass
-
+    all = set()
+    [all.add(i[0]) for i in events]
+    return all
+    
 
 def best_priority(events: list[tuple[int, int, str]]) -> dict[int, int]:
     """{event_id: максимальный приоритет}."""
-    # TODO: реализовать
-    pass
+    d = {}
+    for el in events:
+        id, pr, _ = el
+        if id not in d or pr > d[id]:
+            d[id] = pr
+    return d
 
 
 def unique_events(events: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
     """Уникальные события с лучшим приоритетом в порядке первого появления."""
-    # TODO: реализовать
-    pass
+    d = best_priority(events) #смотрим на лучший приоритет
+    for el in events:
+        id, _, name = el
+        if type(d[id]) != list: #смотрим вносились ли уже попарные записи или нет
+            d[id] = [d[id], name] #если нет, парно вносим списком id, playload
+    return [(el, d[el][0], d[el][1]) for el in d]
 
 
 def top_event(events: list[tuple[int, int, str]]) -> tuple[int | None, str | None]:
     """(event_id, payload) события с максимальным приоритетом."""
-    # TODO: реализовать
-    pass
+    if not events:
+        return (None, None)
+    
+    a = unique_events(events) #получаем все уникальные события
+    id, _, name = max(a, key=lambda x: (x[1], -x[0])) #сортируем в нужном порядке, сначала по приоритету, потом по id но в обратном порядке
+    return (id, name)
 
 
 def payload_id_counts(events: list[tuple[int, int, str]]) -> dict[str, int]:
     """{payload: число уникальных id} в порядке первого появления payload."""
-    # TODO: реализовать
-    pass
+    d = {}
+    uniq_id = [] #не самое чистое решение конечно с этим списком, но я не знаю, как иначе
+    for id, _, name in events:
+        if name not in d:
+            d[name] = 1 #записываем сначала все playload
+            uniq_id.append(id)
+        else:
+            if id not in uniq_id: #затем смотрим количество уникальных id
+                uniq_id.append(id)
+                d[name] += 1 
+
+    return d
 
 
 # ============================================================

@@ -19,32 +19,89 @@
 
 def time_span(sessions: list[tuple[str, int, int]]) -> tuple[int | None, int | None]:
     """Общий диапазон времени."""
-    # TODO: реализовать
-    pass
+    if len(sessions) == 0:
+        return (None, None)
+
+    min_zn = min(sessions, key=lambda x: x[1])
+    max_zn = max(sessions, key=lambda x: x[2])
+
+    return (min_zn[1], max_zn[2])
 
 
 def sorted_sessions(sessions: list[tuple[str, int, int]]) -> list[tuple[str, int, int]]:
     """Сортировка по (start, user)."""
-    # TODO: реализовать
-    pass
+    sessions.sort(key=lambda x: (x[1], x[0]))
+    return sessions
 
 
 def max_concurrent(sessions: list[tuple[str, int, int]]) -> int:
     """Максимальное число одновременно активных сессий."""
-    # TODO: реализовать
-    pass
+    sessions_out = sorted(sessions, key=lambda x: x[2])
+    sessions_in = sorted_sessions(sessions)
+
+    max_ses = 0
+    ses_in = 0
+    i = 0
+    j = 0
+
+    while i < len(sessions_in) and j < len(sessions_out):
+        if sessions_in[i][1] < sessions_out[j][2]:
+            ses_in += 1
+            i += 1
+            if ses_in > max_ses:
+                    max_ses = ses_in
+        else:
+            ses_in -= 1
+            j += 1
+
+    return max_ses        
 
 
 def contained_users(sessions: list[tuple[str, int, int]]) -> set[str]:
     """Пользователи с интервалом, вложенным в другой интервал."""
-    # TODO: реализовать
-    pass
+    sessions_out = sorted(sessions, key=lambda x: x[2])
+    sessions_in = sorted_sessions(sessions)
+
+    ses_in = 0
+    i = 0
+    j = 0
+
+    names = set()
+
+    while i < len(sessions_in) and j < len(sessions_out):
+        if sessions_in[i][1] < sessions_out[j][2]:
+            ses_in += 1
+            if ses_in > 2:
+                names.add(sessions_in[i][0])
+            i += 1
+        else:
+            ses_in -= 1
+            j += 1
+
+    return names   
 
 
 def merged_duration_by_user(sessions: list[tuple[str, int, int]]) -> dict[str, int]:
     """{user: длина объединения его интервалов}."""
-    # TODO: реализовать
-    pass
+
+    d = {}
+    for name, start, end in sessions:
+        if name not in d:
+            d[name] = [(start, end)]
+        else:
+            d[name].append((start, end))
+
+    done = {}
+
+    for k in d:
+        if len(d[k]) > 1:
+        else:
+            for i in d[k]:
+                start, end = i
+                done[k] = end-start
+
+
+
 
 
 # ============================================================

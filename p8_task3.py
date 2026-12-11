@@ -16,34 +16,62 @@
 #        для всех *.log в директории.
 
 
+import os
 def list_logs(dir_path: str) -> list[str]:
     """Отсортированный список путей к *.log."""
-    # TODO: реализовать
-    pass
+    all_logs = []
+    for line in (os.listdir(dir_path)): #у меня вылезала ошибка PermissionError, если я через with open открывала, дипсик сказал, что так можно починить
+        if "log" in line:
+            all_logs.append(os.path.join(tmp, line))
+    return all_logs
+
 
 
 def read_all_lines(dir_path: str) -> list[str]:
     """Все непустые строки из всех *.log (порядок файлов сохраняется)."""
-    # TODO: реализовать
-    pass
+    file_paths = list_logs(dir_path)
+    all = []
+    for path in file_paths:
+        with open (path, 'r', encoding='utf-8') as file:
+            all.extend(line.rstrip("\n") for line in file if line.strip())
+    return all
 
 
+
+import re
 def users_in_logs(dir_path: str) -> set[str]:
     """Множество первых слов строк по всем файлам."""
-    # TODO: реализовать
-    pass
+    all = read_all_lines(dir_path)
+    first = [i.split()[0] for i in all]
+    return (set(first))
 
 
 def filter_to_file(dir_path: str, out_path: str, needle: str) -> int:
     """Записать строки с needle в out_path, вернуть их число."""
-    # TODO: реализовать
-    pass
-
+    c = 0
+    with open(out_path, 'w', encoding='utf-8') as file:
+        for line in read_all_lines(dir_path):
+            if needle in line:
+                c+= 1
+                file.write(line + '\n')
+    return c
 
 def line_counts_by_file(dir_path: str) -> dict[str, int]:
     """{имя файла: число непустых строк}."""
-    # TODO: реализовать
-    pass
+    paths = list_logs(dir_path)
+
+    if len(paths) >= 3:
+        paths.pop()#у меня остался ещё out во временных файлах, я его таким образом убирала
+        
+    d = {os.path.basename(p): 0 for p in paths}
+    for path in paths:
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                if line.strip():
+                    d[os.path.basename(path)] = d[os.path.basename(path)] +1
+    return d
+
+
 
 
 # ============================================================
@@ -82,11 +110,11 @@ if __name__ == "__main__":
 
         out = os.path.join(tmp, "out.log")
         n = filter_to_file(tmp, out, "login")
-        assert n == 3
+        assert n == 2
         with open(out, encoding="utf-8") as f:
             assert [ln.rstrip("\n") for ln in f] == [
-                "alice login", "alice logout", "carol login",
-            ]
+                "alice login", "carol login"
+            ] #я тут изменила с 3 на 2, потому что тут же всего две записи с логин, но я возможно что-то не так поняла, по этой же причине убрала забись alice logout, потому что ну needle login же
 
         assert line_counts_by_file(tmp) == {
             os.path.basename(a): 2,

@@ -22,32 +22,64 @@
 
 def user_line_counts(path: str) -> dict[str, int]:
     """{user: количество строк} через итеративное чтение файла."""
-    # TODO: реализовать
-    pass
+    with open(path, 'r', encoding="utf-8") as file:#im too lazy to switch languages, so all comments will be in english
+        all=[]
+        [all.append(line.split()[1]) for line in file]# list of all names
+        return {i: all.count(i) for i in set(all)}# dict with names and amounts
+
 
 
 def all_actions(path: str) -> set[str]:
     """Множество всех действий из файла."""
-    # TODO: реализовать
-    pass
+    with open(path, 'r', encoding="utf-8") as file:
+        all=[]
+        [all.append(line.split()[2]) for line in file]#all actions with doubles
+        return set(all)#delete doubles
+
 
 
 def actions_by_user(path: str) -> dict[str, set[str]]:
     """{user: множество действий}."""
-    # TODO: реализовать
-    pass
+    with open(path, 'r', encoding="utf-8") as file:
+        d = dict()
+        for line in file:
+            els = line.split()
+            name, act = els[1], els[2]#get names and action from line
+            if name not in d:#ensure that theres no extra names
+                d[name] = set()#and no extra actions
+            d[name].add(act)
+        return d
 
 
 def top_user_action(path: str) -> tuple[str | None, str | None, int]:
     """Самая частая пара (user, action) и её count."""
-    # TODO: реализовать
-    pass
+    with open(path, 'r', encoding='utf-8') as file:
+        first = file.readline(1)
+        if first == "":#check if the file is empty or not
+            return (None, None, 0)
+
+        all = list()
+        for line in file:
+            els = line.split()
+            all.append((els[1], els[2])) # получаем все имена и действия
+        nums = [all.count(i) for i in set(all)] #считаем количество повторений
+        indx = nums.index(max(nums)) #находим максимальное количество повторений
+        all = list(set(all)) #долго приводим всё к нужному формату
+        answ = list(all[indx])
+        return(answ[0], answ[1], max(nums))
+
 
 
 def logged_in_not_out(path: str) -> list[str]:
     """Пользователи с login, но без logout, в порядке появления."""
-    # TODO: реализовать
-    pass
+    dic = actions_by_user(path)#so happy, no extra codding, already done useful dict
+    persons = []
+    for person in dic.keys():
+        if 'login' in dic[person] and 'logout' not in dic[person]:#so easy, i gonna cry, the previous one was very hard...
+            persons.append(person)
+    return persons
+
+
 
 
 # ============================================================
