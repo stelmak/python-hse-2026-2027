@@ -92,13 +92,26 @@ def merged_duration_by_user(sessions: list[tuple[str, int, int]]) -> dict[str, i
             d[name].append((start, end))
 
     done = {}
-
     for k in d:
-        if len(d[k]) > 1:
-        else:
-            for i in d[k]:
-                start, end = i
-                done[k] = end-start
+        new = sorted(d[k])
+        now_start = new[0][0]
+        now_end = new[0][1]
+        dur = 0
+
+        i = 1
+        while i < len(new):
+            next_start, next_end = new[i]
+            if next_start <= now_end:
+                now_end = max(now_end, next_end)
+            else:
+                dur += now_end - now_start
+                now_start = next_start
+                now_end = next_end
+            i += 1
+        dur += now_end - now_start
+        done[k] = dur
+    return done
+
 
 
 
