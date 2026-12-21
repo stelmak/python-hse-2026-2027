@@ -27,16 +27,12 @@ def user_line_counts(path: str) -> dict[str, int]:
         [all.append(line.split()[1]) for line in file]# list of all names
         return {i: all.count(i) for i in set(all)}# dict with names and amounts
 
-
-
 def all_actions(path: str) -> set[str]:
     """Множество всех действий из файла."""
     with open(path, 'r', encoding="utf-8") as file:
         all=[]
         [all.append(line.split()[2]) for line in file]#all actions with doubles
         return set(all)#delete doubles
-
-
 
 def actions_by_user(path: str) -> dict[str, set[str]]:
     """{user: множество действий}."""
