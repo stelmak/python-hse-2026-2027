@@ -1,4 +1,3 @@
-# %%
 # task3.py — Домашняя работа 10, продвинутый уровень.
 # Задача 3. Аналитическая визуализация (matplotlib + seaborn).
 
@@ -37,24 +36,37 @@ def hw_3_1_scatter_by_category(df: pd.DataFrame):
     fig, ax = plt.subplots()
     sns.scatterplot(data=df, x="price", y="revenue", hue="category", ax=ax)
     plt.show()
-    #ax.scatter(area, price)
+    ax.set_title('Price vs Revenue')
+    return ax
 
 def hw_3_2_city_boxplot(df: pd.DataFrame):
     """Построить boxplot выручки по городам и вернуть ax."""
-    # TODO: реализовать
-    pass
+    fig, ax = plt.subplots()
+    sns.boxplot(data = df, x="city", y="revenue", ax=ax)
+    ax.set_title('Revenue by City')
+    ax.set_ylabel('Revenue')
+    return ax
 
 
 def hw_3_3_dashboard(df: pd.DataFrame):
     """Построить панель (1, 2) с суммой по городам и гистограммой, вернуть (fig, axes)."""
-    # TODO: реализовать
-    pass
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    one = df.groupby('city')['revenue'].sum()
+    axes[0].bar(one.index, one.values)
+    axes[0].set_title('Total by City')
+    sns . histplot (
+    data = df, x="revenue", bins =15, ax=axes[1])
+    axes[1].set_title('Revenue Hist')
+
+    return fig, axes
 
 
 def hw_3_4_export_dashboard(df: pd.DataFrame, out_path: str) -> int:
     """Сохранить дашборд в out_path (dpi=120), закрыть фигуру и вернуть размер файла."""
-    # TODO: реализовать
-    pass
+    fig, ax = hw_3_3_dashboard(df)
+    fig.savefig(out_path, dpi=120)
+    plt.close(fig)
+    return os.path.getsize(out_path)
 
 
 # ============================================================
@@ -63,30 +75,28 @@ def hw_3_4_export_dashboard(df: pd.DataFrame, out_path: str) -> int:
 
 if __name__ == "__main__":
     sample_df = pd.DataFrame({
-        #"city": ["Berlin", "Berlin", "Munich", "Munich", "Hamburg"],
-        #"category": ["Books", "Tech", "Tech", "Books", "Tech"],
-        #"price": [20.0, 500.0, 700.0, 35.0, 450.0],
-        #"revenue": [60.0, 500.0, 1400.0, 70.0, 900.0],
+        "city": ["Berlin", "Berlin", "Munich", "Munich", "Hamburg"],
+        "category": ["Books", "Tech", "Tech", "Books", "Tech"],
+        "price": [20.0, 500.0, 700.0, 35.0, 450.0],
+        "revenue": [60.0, 500.0, 1400.0, 70.0, 900.0],
     })
 
     ax_sc = hw_3_1_scatter_by_category(sample_df)
-    #assert ax_sc.get_title() == "Price vs Revenue"
+    assert ax_sc.get_title() == "Price vs Revenue"
 
-    #ax_bx = hw_3_2_city_boxplot(sample_df)
-    #assert ax_bx.get_title() == "Revenue by City"
-    #assert ax_bx.get_ylabel() == "Revenue"
+    ax_bx = hw_3_2_city_boxplot(sample_df)
+    assert ax_bx.get_title() == "Revenue by City"
+    assert ax_bx.get_ylabel() == "Revenue"
 
-    #fig_d, axes_d = hw_3_3_dashboard(sample_df)
-    #assert len(axes_d) == 2
-    #assert axes_d[0].get_title() == "Total by City"
-    #assert axes_d[1].get_title() == "Revenue Hist"
-    #plt.close("all")
+    fig_d, axes_d = hw_3_3_dashboard(sample_df)
+    assert len(axes_d) == 2
+    assert axes_d[0].get_title() == "Total by City"
+    assert axes_d[1].get_title() == "Revenue Hist"
+    plt.close("all")
 
-    #with tempfile.TemporaryDirectory() as tmpdir:
-        #png_path = os.path.join(tmpdir, "dashboard.png")
-        #size_bytes = hw_3_4_export_dashboard(sample_df, png_path)
-        #assert size_bytes > 1000 and os.path.exists(png_path)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        png_path = os.path.join(tmpdir, "dashboard.png")
+        size_bytes = hw_3_4_export_dashboard(sample_df, png_path)
+        assert size_bytes > 1000 and os.path.exists(png_path)
 
-    #print("task3 (hw2_advanced): все assert-тесты пройдены.")
-
-# %%
+    print("task3 (hw2_advanced): все assert-тесты пройдены.")
